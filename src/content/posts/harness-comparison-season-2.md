@@ -108,7 +108,7 @@ tags:
 
 ![ChatGPT 桌面版的黑洞：SAGITTARIUS A*](../../assets/images/s2-blackhole-gpt.png)
 
-**DeepSeek Harness · 5m41s**，576 行，四份里最短，也是唯一用了不到六分钟就交稿的。功能克制：四个滑杆加一个暂停，左上角写了一段物理说明：
+**DeepSeek Harness · 5m41s**，576 行，四份里最短。功能克制：四个滑杆、一个画质档位加一个暂停，左上角写了一段物理说明：
 
 ![DeepSeek Harness 的黑洞：SCHWARZSCHILD](../../assets/images/s2-blackhole-dsh.png)
 
@@ -120,7 +120,7 @@ tags:
 
 ![Claude Code 的黑洞：BLACK HOLE](../../assets/images/s2-blackhole-cc.png)
 
-四家不约而同都做了色调映射、泛光和双指缩放。泛光和缩放在第一季也已经是三家都有，所以这些不算这一季的新东西，只是又齐了一遍。
+四份都做了色调映射和泛光，第一季的三份也是如此，所以这不算这一季的新东西。
 
 **在线试玩**：
 
