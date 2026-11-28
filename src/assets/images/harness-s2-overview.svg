@@ -31,7 +31,7 @@
   <rect x="258" y="440" width="204" height="110" rx="10" fill="#dce9e5"/>
   <text x="360" y="472" text-anchor="middle" font-size="15" font-weight="700" fill="#467bd5">耗时</text>
   <text x="360" y="498" text-anchor="middle" font-size="13" fill="#203047">最快与最慢</text>
-  <text x="360" y="520" text-anchor="middle" font-size="13" fill="#203047">相差约 20 倍</text>
+  <text x="360" y="520" text-anchor="middle" font-size="13" fill="#203047">相差 7 – 22 倍</text>
 
   <rect x="480" y="440" width="204" height="110" rx="10" fill="#dce9e5"/>
   <text x="582" y="472" text-anchor="middle" font-size="15" font-weight="700" fill="#467bd5">上次的结论</text>

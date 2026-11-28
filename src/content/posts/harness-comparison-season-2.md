@@ -39,11 +39,11 @@ tags:
 | harness | 鹈鹕骑车 | H5 黑洞 | 黑洞代码量 |
 | --- | --- | --- | --- |
 | ChatGPT 桌面版 | 6m01s | 5m38s | 1096 行 |
-| DeepSeek Harness | 1m12s | 5m41s | 576 行 |
+| DeepSeek Harness | 1m02s | 5m41s | 576 行 |
 | ZCode | 10m58s | 17m40s | 1025 行 |
 | Claude Code | 23m11s | 40m12s | 876 行 |
 
-最快的和最慢的，鹈鹕题差 19 倍，黑洞题差 7 倍。数字先放着，看完产物再回头读。
+最快的和最慢的，鹈鹕题差 22 倍，黑洞题差 7 倍。数字先放着，看完产物再回头读。
 
 ## 2. 第一题：鹈鹕骑车
 
@@ -64,7 +64,7 @@ tags:
   </figure>
   <figure class="pelican-grid-item">
     <img src="/demos/s2/pelican-dsh.svg" alt="DeepSeek Harness 生成的鹈鹕骑车动画" class="pelican-grid-img" loading="lazy" />
-    <figcaption class="pelican-grid-cap">DeepSeek Harness · 1m12s</figcaption>
+    <figcaption class="pelican-grid-cap">DeepSeek Harness · 1m02s</figcaption>
   </figure>
   <figure class="pelican-grid-item">
     <img src="/demos/s2/pelican-zai.svg" alt="ZCode 生成的鹈鹕骑车动画" class="pelican-grid-img" loading="lazy" />
@@ -81,11 +81,11 @@ tags:
 | | ChatGPT 桌面版 | dsh | ZCode | Claude Code |
 | --- | --- | --- | --- | --- |
 | 体积 | 11.3 KB | 9.1 KB | 18.4 KB | 33.5 KB |
-| 画面 | 干净规范，草地、路面、云和太阳 | 简笔画风，元素最少 | 远处多了树和山丘，路面有黄色分隔线 | 围巾、车筐里装着鱼、挡泥板、挡车轮上的反光片，草地上有小花 |
+| 画面 | 干净规范，草地、路面、云和太阳 | 简笔画风，元素最少 | 远山、树木、灌木分层视差滚动，后轮带扬尘 | 鹈鹕戴着飘动的围巾，车筐里有一条在摆动的鱼；还有眨眼、点头、鼓腮这些小动作 |
 | 动画手法 | 20 处 SMIL | 17 处 SMIL | 43 处 SMIL | 15 段 CSS `@keyframes`，不用 SMIL |
 | 无障碍标注 | 仅 `aria-label` | 无 | 仅 `<title>` | `<title>` + `<desc>` + `aria-` |
 
-一分多钟交出来的那只确实朴素，但它是能动的、结构正确的鹈鹕骑车。花二十多分钟的那只，多出来的全是细节。
+一分钟出头交出来的那只确实朴素，但它是能动的、结构正确的鹈鹕骑车。花二十多分钟的那只，多出来的全是细节。
 
 有一个技术上的分叉值得一提：Claude Code 是唯一用 CSS 关键帧而不是 SMIL 做动画的。两种都能动。ZCode 的 43 处里有 3 处是路径形变（直接改 `d` 属性），这种逐帧改轮廓的手法用 CSS 关键帧不好表达；CSS 的优势则是写法直观、和样式放在一起。
 
