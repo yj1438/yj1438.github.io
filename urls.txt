@@ -11,6 +11,7 @@ https://yj1438.github.io/posts/dual-marketplace-agent-skills/
 https://yj1438.github.io/posts/enable-tool-search-gateway-pitfall/
 https://yj1438.github.io/posts/framecraft-video-pipeline/
 https://yj1438.github.io/posts/glm-53-flash-three-harnesses/
+https://yj1438.github.io/posts/harness-comparison-season-2/
 https://yj1438.github.io/posts/macos-pbcopy-utf8-pitfall/
 https://yj1438.github.io/posts/mediapipe-holistic-full-body/
 https://yj1438.github.io/posts/resession-claude-code-session-manager/
@@ -25,6 +26,7 @@ https://yj1438.github.io/tags/chatgpt/
 https://yj1438.github.io/tags/claude-code/
 https://yj1438.github.io/tags/codex/
 https://yj1438.github.io/tags/conpty/
+https://yj1438.github.io/tags/deepseek/
 https://yj1438.github.io/tags/ffmpeg/
 https://yj1438.github.io/tags/glm/
 https://yj1438.github.io/tags/macos/
