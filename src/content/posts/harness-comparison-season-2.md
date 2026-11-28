@@ -49,22 +49,30 @@ tags:
 
 四只鹈鹕都是原图直接嵌入，会动：
 
-<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:1.5rem 0">
-  <figure style="margin:0">
-    <img src="/demos/s2/pelican-gpt.svg" alt="ChatGPT 桌面版生成的鹈鹕骑车动画" style="width:100%;border-radius:6px" loading="lazy" />
-    <figcaption style="text-align:center;font-size:.85rem;opacity:.7;margin-top:.4rem">ChatGPT 桌面版 · 6m01s</figcaption>
+<style>
+  .pelican-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 1.5rem 0; }
+  .pelican-grid-item { margin: 0; display: flex; flex-direction: column; }
+  .pelican-grid-img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 6px; background: #f7f4ed; }
+  .pelican-grid-cap { text-align: center; font-size: .85rem; opacity: .7; margin-top: .4rem; }
+  @media (max-width: 640px) { .pelican-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="pelican-grid">
+  <figure class="pelican-grid-item">
+    <img src="/demos/s2/pelican-gpt.svg" alt="ChatGPT 桌面版生成的鹈鹕骑车动画" class="pelican-grid-img" loading="lazy" />
+    <figcaption class="pelican-grid-cap">ChatGPT 桌面版 · 6m01s</figcaption>
   </figure>
-  <figure style="margin:0">
-    <img src="/demos/s2/pelican-dsh.svg" alt="DeepSeek Harness 生成的鹈鹕骑车动画" style="width:100%;border-radius:6px" loading="lazy" />
-    <figcaption style="text-align:center;font-size:.85rem;opacity:.7;margin-top:.4rem">DeepSeek Harness · 1m12s</figcaption>
+  <figure class="pelican-grid-item">
+    <img src="/demos/s2/pelican-dsh.svg" alt="DeepSeek Harness 生成的鹈鹕骑车动画" class="pelican-grid-img" loading="lazy" />
+    <figcaption class="pelican-grid-cap">DeepSeek Harness · 1m12s</figcaption>
   </figure>
-  <figure style="margin:0">
-    <img src="/demos/s2/pelican-zai.svg" alt="ZCode 生成的鹈鹕骑车动画" style="width:100%;border-radius:6px" loading="lazy" />
-    <figcaption style="text-align:center;font-size:.85rem;opacity:.7;margin-top:.4rem">ZCode · 10m58s</figcaption>
+  <figure class="pelican-grid-item">
+    <img src="/demos/s2/pelican-zai.svg" alt="ZCode 生成的鹈鹕骑车动画" class="pelican-grid-img" loading="lazy" />
+    <figcaption class="pelican-grid-cap">ZCode · 10m58s</figcaption>
   </figure>
-  <figure style="margin:0">
-    <img src="/demos/s2/pelican-cc.svg" alt="Claude Code 生成的鹈鹕骑车动画" style="width:100%;border-radius:6px" loading="lazy" />
-    <figcaption style="text-align:center;font-size:.85rem;opacity:.7;margin-top:.4rem">Claude Code · 23m11s</figcaption>
+  <figure class="pelican-grid-item">
+    <img src="/demos/s2/pelican-cc.svg" alt="Claude Code 生成的鹈鹕骑车动画" class="pelican-grid-img" loading="lazy" />
+    <figcaption class="pelican-grid-cap">Claude Code · 23m11s</figcaption>
   </figure>
 </div>
 
