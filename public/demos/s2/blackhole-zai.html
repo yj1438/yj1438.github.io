@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>黑洞 · Schwarzschild 测地线光线追踪</title>
+<style>
+  :root {
+    --fg: #e8e4dc;
+    --dim: #9a958c;
+    --accent: #ff9a3c;
+    --panel: rgba(12, 14, 20, 0.62);
+    --line: rgba(255, 255, 255, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: #000; overflow: hidden;
+    font-family: "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--fg);
+  }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #c.dragging { cursor: grabbing; }
+
+  #panel {
+    position: fixed; top: 16px; left: 16px; width: 304px; max-height: calc(100% - 32px);
+    overflow-y: auto; padding: 16px 16px 12px; border-radius: 14px;
+    background: var(--panel); border: 1px solid var(--line);
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    transition: opacity .35s, transform .35s;
+    scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.15) transparent;
+  }
+  #panel.hidden { opacity: 0; transform: translateX(-12px); pointer-events: none; }
+  h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: .04em; }
+  h1 span { font-size: 11px; font-weight: 400; color: var(--accent); margin-left: 8px; letter-spacing: .14em; text-transform: uppercase; }
+  .sub { margin: 4px 0 0; font-size: 12px; color: var(--dim); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0 2px; }
+  .stats div { background: rgba(255,255,255,.04); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+  .stats b { display: block; font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 600; color: #fff; white-space: nowrap; }
+  .stats span { font-size: 10px; color: var(--dim); white-space: nowrap; }
+  section h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--dim); margin: 14px 0 8px; font-weight: 600; }
+  label.row { display: grid; grid-template-columns: 60px 1fr 46px; align-items: center; gap: 8px; font-size: 12px; margin: 7px 0; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 3px; background: rgba(255,255,255,.14); border-radius: 2px; outline: none; margin: 0; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(255,154,60,.6); cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: var(--accent); cursor: pointer; }
+  output { font-size: 11px; color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; }
+  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  button.preset {
+    font: inherit; font-size: 12px; color: var(--fg); background: rgba(255,255,255,.06);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 0; cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  button.preset:hover { background: rgba(255,154,60,.18); border-color: rgba(255,154,60,.5); }
+  select {
+    font: inherit; font-size: 12px; color: var(--fg); background: rgba(20,22,28,.9);
+    border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; grid-column: 2 / 4; outline: none;
+  }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 7px 0; cursor: pointer; user-select: none; }
+  .check input { accent-color: var(--accent); width: 14px; height: 14px; margin: 0; }
+  details { margin-top: 12px; font-size: 11.5px; line-height: 1.55; color: var(--dim); border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; color: var(--fg); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; list-style: none; }
+  summary::before { content: "+ "; color: var(--accent); }
+  details[open] summary::before { content: "− "; }
+  details p { margin: 6px 0; }
+  details b { color: var(--accent); font-weight: 600; }
+
+  #hint {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    padding: 8px 14px; border-radius: 999px; background: rgba(12,14,20,.55); border: 1px solid var(--line);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-size: 12px; color: var(--dim); white-space: nowrap; transition: opacity .5s; pointer-events: none;
+  }
+  #hint.hidden { opacity: 0; }
+  #hint kbd { font-family: inherit; color: var(--fg); }
+  #hint.paused { color: var(--accent); border-color: rgba(255, 154, 60, 0.4); }
+
+  #error {
+    position: fixed; inset: 0; margin: 0; display: grid; place-items: center; padding: 24px;
+    background: #000; color: #ff7b72; font: 13px/1.6 ui-monospace, Consolas, monospace;
+    white-space: pre-wrap; z-index: 10;
+  }
+  #error[hidden] { display: none; }
+
+  @media (max-width: 640px) {
+    #panel { width: calc(100% - 24px); top: 12px; left: 12px; max-height: 54%; }
+    #hint { font-size: 11px; bottom: 10px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="黑洞实时渲染画面"></canvas>
+<pre id="error" hidden></pre>
+
+<aside id="panel">
+  <header>
+    <h1>黑洞 <span>Schwarzschild</span></h1>
+    <p class="sub">广义相对论测地线 · 实时光线追踪</p>
+  </header>
+
+  <div class="stats">
+    <div><b id="fps">–</b><span>FPS</span></div>
+    <div><b id="res">–</b><span>渲染分辨率</span></div>
+    <div><b id="dist">–</b><span>距离 / r<sub>s</sub></span></div>
+    <div><b id="inc">–</b><span>倾角</span></div>
+  </div>
+
+  <section>
+    <h2>视角预设</h2>
+    <div class="presets">
+      <button class="preset" data-preset="classic">经典</button>
+      <button class="preset" data-preset="top">俯视</button>
+      <button class="preset" data-preset="close">近观</button>
+      <button class="preset" data-preset="far">远景</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>渲染</h2>
+    <label class="row">质量
+      <select id="quality">
+        <option value="auto">自动</option>
+        <option value="low">低</option>
+        <option value="medium">中</option>
+        <option value="high">高</option>
+        <option value="ultra">极高</option>
+      </select>
+    </label>
+    <label class="row">曝光 <input type="range" id="exposure" min="-2" max="2" step="0.01" value="-0.4"><output></output></label>
+    <label class="row">辉光 <input type="range" id="bloom" min="0" max="1" step="0.01" value="0.25"><output></output></label>
+  </section>
+
+  <section>
+    <h2>吸积盘</h2>
+    <label class="row">峰值温度 <input type="range" id="tmax" min="3000" max="20000" step="100" value="8000"><output></output></label>
+    <label class="row">时间流速 <input type="range" id="speed" min="0" max="3" step="0.01" value="1"><output></output></label>
+    <label class="check"><input type="checkbox" id="disk" checked><span>显示吸积盘</span></label>
+    <label class="check"><input type="checkbox" id="rel" checked><span>多普勒集束 + 引力红移</span></label>
+  </section>
+
+  <section>
+    <h2>时空</h2>
+    <label class="check"><input type="checkbox" id="lens" checked><span>引力透镜（关闭则光线沿直线）</span></label>
+    <label class="check"><input type="checkbox" id="sky" checked><span>星空与银河</span></label>
+    <label class="check"><input type="checkbox" id="crit"><span>阴影临界曲线 b = √27/2 r<sub>s</sub></span></label>
+    <label class="check"><input type="checkbox" id="orbit" checked><span>自动环绕</span></label>
+  </section>
+
+  <details>
+    <summary>物理说明</summary>
+    <p><b>视界</b> r = 1 r<sub>s</sub> = 2GM/c²（图中长度单位），阴影边缘对应撞击参数 b ≈ 2.6 r<sub>s</sub>。</p>
+    <p><b>光子球</b> r = 1.5 r<sub>s</sub>，光可以在此绕行，形成紧贴阴影的光子环。</p>
+    <p><b>ISCO</b> r = 3 r<sub>s</sub>，最内稳定圆轨道即吸积盘内缘，此处轨道速度为 0.5c。</p>
+    <p><b>多普勒集束</b> 迎向观察者运动的一侧更亮更蓝，亮度 ∝ g⁴；<b>引力红移</b> 使靠近视界的光变红变暗。</p>
+    <p><b>方法</b> 逐像素 RK4 积分史瓦西零测地线（Binet 方程 u″ + u = 3/2·r<sub>s</sub>u²）；薄盘温度按 Shakura–Sunyaev 分布，普朗克黑体配色。</p>
+    <p><b>模型边界</b> 这是不旋转的史瓦西黑洞，盘的湍流纹理为程序化近似；旋转的 Kerr 黑洞还会因参考系拖曳出现额外的不对称。</p>
+  </details>
+</aside>
+
+<div id="hint"><kbd>拖动</kbd> 旋转 · <kbd>滚轮</kbd> 缩放 · <kbd>双击</kbd> 复位 · <kbd>空格</kbd> 暂停 · <kbd>H</kbd> 面板</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('c');
+  const errBox = $('error');
+  const fail = (msg) => { errBox.hidden = false; errBox.textContent = msg; console.error(msg); };
+
+  const params = new URLSearchParams(location.search);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+  if (!gl) { fail('当前浏览器不支持 WebGL2，请使用最新版 Chrome / Edge / Firefox / Safari。'); return; }
+
+  // ------------------------------------------------------------------ shaders
+  const VS = `#version 300 es
+void main() {
+  vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
+  gl_Position = vec4(p, 0.0, 1.0);
+}`;
+
+  // 场景：史瓦西时空零测地线积分 + 吸积盘 + 程序化星空
+  const SCENE_FS = `#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uEsc;
+uniform float uPx;
+uniform vec3 uCamPos;
+uniform vec3 uCamRight;
+uniform vec3 uCamUp;
+uniform vec3 uCamFwd;
+uniform float uFocal;
+uniform float uLens;
+uniform float uRel;
+uniform float uDiskOn;
+uniform float uSkyOn;
+uniform float uTmax;
+uniform vec2 uQ;                 // x: 测地线积分基础步长 dphi，y: 最大步数
+uniform sampler2D uNoise;
+
+out vec4 outColor;
+
+const float R_IN = 3.0;          // ISCO
+const float R_OUT = 24.0;        // 盘外缘
+const float DISK_T = 9.0;        // 湍流剪切相位周期
+const float OMEGA_REF = 0.04811; // r = 6 r_s 处的坐标角速度
+const float K2PI = 0.15915494;
+const vec3 GN = vec3(0.3808, 0.8016, 0.4609);   // 银道面法线
+const vec3 BD = vec3(0.7711, 0.0, -0.6371);     // 银心方向
+
+// 普朗克黑体色（CIE 1960 UCS 拟合），亮度归一化 Y = 1
+vec3 blackbody(float T) {
+  T = clamp(T, 1000.0, 25000.0);
+  float T2 = T * T;
+  float u = (0.860117757 + 1.54118254e-4 * T + 1.28641212e-7 * T2) / (1.0 + 8.42420235e-4 * T + 7.08145163e-7 * T2);
+  float v = (0.317398726 + 4.22806245e-5 * T + 4.20481691e-8 * T2) / (1.0 - 2.89741816e-5 * T + 1.61456053e-7 * T2);
+  float d = 2.0 * u - 8.0 * v + 4.0;
+  float x = 3.0 * u / d;
+  float y = 2.0 * v / d;
+  float X = x / y;
+  float Z = (1.0 - x - y) / y;
+  return max(vec3(0.0), vec3(
+    3.2404542 * X - 1.5371385 - 0.4985314 * Z,
+    -0.9692660 * X + 1.8760108 + 0.0415560 * Z,
+    0.0556434 * X - 0.2040259 + 1.0572252 * Z));
+}
+
+// 可平铺噪声贴图：四个通道分别是 4/8/16/32 个格子每周期的 Perlin 噪声
+float tfbm(vec3 d, float s) {
+  vec3 w = abs(d); w *= w; w *= w;
+  w /= (w.x + w.y + w.z);
+  vec4 t = textureLod(uNoise, d.zy * s, 0.0) * w.x
+         + textureLod(uNoise, d.xz * s + vec2(0.37, 0.61), 0.0) * w.y
+         + textureLod(uNoise, d.xy * s + vec2(0.61, 0.37), 0.0) * w.z;
+  return t.r * 0.45 + t.g * 0.27 + t.b * 0.18 + t.a * 0.10;
+}
+
+uint hashU(uint x) {
+  x ^= x >> 16; x *= 0x7feb352dU; x ^= x >> 15; x *= 0x846ca68bU; x ^= x >> 16; return x;
+}
+
+vec3 faceToDir(vec2 uv, float face) {
+  if (face < 2.5) return normalize(vec3(face < 1.5 ? 1.0 : -1.0, uv.x, uv.y));
+  if (face < 4.5) return normalize(vec3(uv.x, face < 3.5 ? 1.0 : -1.0, uv.y));
+  return normalize(vec3(uv.x, uv.y, face < 5.5 ? 1.0 : -1.0));
+}
+
+// 一层恒星：在立方体六个面上划分格子，每格用哈希决定是否有星及其位置、亮度、色温。
+// 星的轮廓在三维切平面里计算，所以在面边缘附近也不会变形。
+// psf 是径向的最小角宽度，用来模拟相机点扩散：被透镜压缩成亚像素的星像否则会闪成细毛刺。
+vec3 starLayer(vec3 d, vec3 erad, vec2 uv, float face, float N, float layer, float prob, float sigma, float gain, float psf) {
+  vec2 g = (uv * 0.5 + 0.5) * N;
+  vec2 id = floor(g);
+  uint h = hashU(uint(id.x) * 1973U + uint(id.y) * 9277U + uint(face) * 26699U + uint(layer) * 1000003U + 12345U);
+  if (float(h & 0xFFFFU) * (1.0 / 65535.0) > prob) return vec3(0.0);
+  uint h2 = hashU(h ^ 0x9e3779b9U);
+  uint h3 = hashU(h2 + 777U);
+  vec2 sp = vec2(float(h2 & 1023U), float((h2 >> 10) & 1023U)) * (1.0 / 1023.0);
+  sp = 0.5 + (sp - 0.5) * 0.5;
+  vec3 sd = faceToDir((id + sp) / N * 2.0 - 1.0, face);
+  vec3 del = sd - d * dot(sd, d);                 // 切平面内的角偏移（弧度）
+  float dr = dot(del, erad);                      // 相对黑洞中心的径向分量
+  float dt2 = max(dot(del, del) - dr * dr, 0.0);  // 切向分量
+  float m = float(h3 & 65535U) * (1.0 / 65535.0);
+  float tc = float((h3 >> 16) & 255U) * (1.0 / 255.0);
+  float mag = gain * (0.03 + m * m * 0.25 + pow(m, 14.0) * 6.0);
+  float sr = sqrt(sigma * sigma + psf * psf);
+  float gsn = exp(-0.5 * (dr * dr / (sr * sr) + dt2 / (sigma * sigma)));
+  return blackbody(mix(2500.0, 14000.0, tc * tc)) * (mag * gsn * sigma / sr);   // 末项按流量守恒稀释
+}
+
+vec3 skyColor(vec3 d, float mur) {
+  if (uSkyOn < 0.5) return vec3(0.0);
+  float lat = dot(d, GN);
+  float band = exp(-lat * lat * 28.0);
+  float clouds = tfbm(d, 2.3);
+  float fine = tfbm(d + 9.7, 6.5);
+  float dust = tfbm(d + 3.1, 4.2);
+  float mw = band * smoothstep(0.16, 0.74, clouds) * (0.3 + 1.3 * band);
+  mw *= 0.55 + 0.9 * smoothstep(0.3, 0.8, fine);
+  mw *= 1.0 - 0.9 * smoothstep(0.42, 0.62, dust) * (0.3 + 0.7 * band);
+  float bulge = pow(max(dot(d, BD), 0.0), 8.0);
+  vec3 mwCol = mix(vec3(1.0, 0.72, 0.50), vec3(0.62, 0.74, 1.0), smoothstep(0.05, 0.5, abs(lat)));
+  vec3 col = vec3(0.0025, 0.0035, 0.007) + mw * (0.07 + 0.4 * bulge) * mwCol;
+  vec3 a = abs(d);
+  vec2 uv; float face;
+  if (a.x >= a.y && a.x >= a.z) { uv = d.yz / a.x; face = d.x > 0.0 ? 1.0 : 2.0; }
+  else if (a.y >= a.z) { uv = d.xz / a.y; face = d.y > 0.0 ? 3.0 : 4.0; }
+  else { uv = d.xy / a.z; face = d.z > 0.0 ? 5.0 : 6.0; }
+  float dens = 0.22 + 0.5 * band;
+  vec3 er = uCamFwd - d * dot(uCamFwd, d);        // 切平面内指向黑洞中心的径向方向
+  float erl = length(er);
+  er = erl > 1e-6 ? er / erl : vec3(0.0, 1.0, 0.0);
+  float psf = min(0.7 * uPx / max(mur, 0.2), 0.004);
+  col += starLayer(d, er, uv, face, 44.0, 1.0, dens * 0.7, 0.0010, 1.2, psf);
+  col += starLayer(d, er, uv, face, 96.0, 2.0, dens * 0.6, 0.0006, 0.5, psf);
+  return col;
+}
+
+// 吸积盘体积采样：P 位置，V 坐标系中的光线方向（相机 -> 盘），ds 步长
+void diskSample(vec3 P, vec3 V, float ds, float lod, float fc, inout vec3 col, inout float trans) {
+  float r = length(P);
+  if (r < R_IN || r > R_OUT) return;
+  float yn = P.y / (0.03 * r + 0.02);
+  if (abs(yn) > 1.8) return;
+
+  // 湍流坐标：随半径差速旋转的坐标系，再叠加随半径线性增长的方位偏移，
+  // 把纹理剪切成拖尾螺旋条纹。随时间累积的剪切分两个相位混合，避免被无限拉长。
+  float omega = inversesqrt(2.0 * r * r * r);
+  float ph1 = fract(uTime / DISK_T), ph2 = fract(uTime / DISK_T + 0.5);
+  float lr = log(r);
+  float base = (atan(P.z, P.x) - OMEGA_REF * uTime) * K2PI + lr * 0.6;
+  float sh = (omega - OMEGA_REF) * K2PI;
+  vec2 q1 = vec2(lr * 1.3, base - sh * (ph1 - 0.5) * DISK_T);
+  vec2 q2 = vec2(lr * 1.3, base - sh * (ph2 - 0.5) * DISK_T) + vec2(0.5, 0.31);
+  float w1 = 1.0 - 2.0 * abs(ph1 - 0.5);
+  vec4 t1 = textureLod(uNoise, q1, lod), t2 = textureLod(uNoise, q2, lod);
+  vec4 ts = mix(t2, t1, w1);
+  // Perlin 噪声的取值集中在 0.5 附近，这里做对比度拉伸，否则细尺度调制只有百分之几
+  float n = clamp((ts.r * 0.5 + ts.g * 0.3 + ts.b * 0.2 - 0.5) * 2.2 + 0.5, 0.0, 1.0);     // 小尺度场：密度
+  // 温度场的方位坐标必须保持"一圈 = 整数个周期"，否则在 ±π 处会出现接缝，所以只缩放径向坐标
+  vec4 u1 = textureLod(uNoise, vec2(lr * 0.6, q1.y) + 0.17, lod), u2 = textureLod(uNoise, vec2(lr * 0.6, q2.y) + 0.17, lod);
+  vec4 tl = mix(u2, u1, w1);
+  float nT = clamp((tl.r * 0.5 + tl.g * 0.3 + tl.b * 0.2 - 0.5) * 2.0 + 0.5, 0.0, 1.0);   // 大尺度场：温度
+
+  float dens = 9.0 * exp(-(r - R_IN) * 0.16) * smoothstep(R_IN, 3.5, r) * smoothstep(R_OUT, R_OUT - 8.0, r)
+             * exp(-yn * yn * 1.5) * (0.4 + 2.0 * n * n);
+  float alpha = 1.0 - exp(-dens * ds);
+
+  // Shakura–Sunyaev 薄盘温度。光学厚的盘面亮度只取决于源函数，
+  // 所以湍流要体现在温度起伏上（大尺度热区/冷区），而不是密度上
+  float x = R_IN / r;
+  float ring = 0.92 + 0.08 * sin(lr * 30.0 + nT * 14.0);
+  float T = uTmax * pow(max(x * x * x * (1.0 - sqrt(x)), 0.0) * 9.4977, 0.25) * (0.5 + 1.1 * nT) * (0.7 + 0.6 * n) * ring;
+
+  float g = 1.0;
+  if (uRel > 0.5) {
+    vec3 er = P / r;
+    float f = 1.0 - 1.0 / r;
+    float sf = sqrt(f);
+    // 光子方向（盘 -> 相机），变换到当地静止观者正交标架
+    vec3 Vl = V - (1.0 - sf) * dot(V, er) * er;
+    vec3 nph = -normalize(Vl);
+    vec3 eorb = vec3(-P.z, 0.0, P.x) * inversesqrt(dot(P.xz, P.xz));
+    float beta = inversesqrt(2.0 * (r - 1.0));          // 圆轨道速度（单位 c）
+    float gam = inversesqrt(1.0 - beta * beta);
+    g = 1.0 / (gam * (1.0 - beta * dot(eorb, nph))) * sqrt(f / fc);
+  }
+  float Tobs = T * g;
+  float tt = Tobs / uTmax;
+  vec3 S = blackbody(Tobs) * (tt * tt) * (tt * tt);     // 辐亮度 ∝ T^4，已含 g^4
+  col += trans * alpha * S;
+  trans *= 1.0 - alpha;
+}
+
+// 盘内的一小段路径：按长度决定子采样数
+void diskPiece(vec3 S, vec3 d, vec3 V, float lod, float fc, inout vec3 col, inout float trans) {
+  float L = length(d);
+  int n = int(min(ceil(L / 0.3), 6.0));
+  for (int j = 0; j < 6; j++) {
+    if (j >= n) break;
+    diskSample(S + d * ((float(j) + 0.5) / float(n)), V, L / float(n), lod, fc, col, trans);
+  }
+}
+
+// 线段 A->B 穿过盘平面的部分。采样点锚定在固定的水平层面（把盘切成 6 层）上，
+// 而不是按线段均匀铺开：否则当穿越点跨过测地线的步进边界时，采样布局会突变，
+// 在画面上留下 1 像素宽的细线。
+void diskSegment(vec3 A, vec3 B, vec3 V, float fc, inout vec3 col, inout float trans) {
+  vec3 seg = B - A;
+  float rm = 0.5 * (length(A) + length(B));
+  if (rm >= R_OUT) return;
+  float yc = 1.8 * (0.03 * rm + 0.02);
+  float ymin = min(A.y, B.y), ymax = max(A.y, B.y);
+  if (ymin >= yc || ymax <= -yc) return;
+  ymin = max(ymin, -yc);
+  ymax = min(ymax, yc);
+  float dy = seg.y;
+  float lod = max(0.0, log2(204.8 * length(A - uCamPos) * uPx / rm));
+  if (abs(dy) * 1000.0 < length(seg)) {           // 几乎与盘面平行：整段作为一片
+    diskPiece(A, seg, V, lod, fc, col, trans);
+    return;
+  }
+  float dly = yc / 3.0;
+  int k0 = int(floor(ymin / dly)), k1 = int(floor(ymax / dly));
+  for (int m = 0; m < 7; m++) {
+    if (m > k1 - k0) break;
+    int k = (dy >= 0.0) ? k0 + m : k1 - m;        // 沿光线方向依次处理各层
+    float lo = max(float(k) * dly, ymin), hi = min(float(k + 1) * dly, ymax);
+    if (hi <= lo) continue;
+    float ys = (dy >= 0.0) ? lo : hi;
+    float ye = (dy >= 0.0) ? hi : lo;
+    float t0 = (ys - A.y) / dy, t1 = (ye - A.y) / dy;
+    diskPiece(A + seg * t0, seg * (t1 - t0), V, lod, fc, col, trans);
+  }
+}
+
+vec3 traceStraight(vec3 ro, vec3 rd, float fc) {
+  vec3 col = vec3(0.0);
+  float trans = 1.0;
+  float bq = dot(rd, ro);
+  float c2 = dot(ro, ro);
+  if (uDiskOn > 0.5) {
+    float disc = bq * bq - (c2 - R_OUT * R_OUT);
+    if (disc > 0.0) {
+      float t = max(-bq - sqrt(disc), 0.0);
+      float tEnd = -bq + sqrt(disc);
+      for (int i = 0; i < 512; i++) {
+        vec3 P0 = ro + rd * t;
+        diskSegment(P0, P0 + rd * 0.3, rd, fc, col, trans);
+        t += 0.3;
+        if (t >= tEnd || trans < 0.01) break;
+      }
+    }
+  }
+  float dh = bq * bq - (c2 - 1.0);
+  if (dh > 0.0 && -bq - sqrt(dh) > 0.0) return col;   // 落入视界
+  col += trans * skyColor(rd, 1.0);
+  return col;
+}
+
+vec3 trace(vec3 ro, vec3 rd) {
+  float rc = length(ro);
+  float fc = 1.0 - 1.0 / rc;
+  vec3 col = vec3(0.0);
+  float trans = 1.0;
+  if (uLens < 0.5) return traceStraight(ro, rd, fc);
+
+  // 相机是静止观者：把局部正交标架中的方向换算到坐标方向（径向分量 / sqrt(f))
+  vec3 er0 = ro / rc;
+  float cr = dot(rd, er0);
+  vec3 vt = rd - cr * er0;
+  float st2 = dot(vt, vt);
+  if (st2 < 1e-10) return (cr < 0.0) ? vec3(0.0) : skyColor(rd, 1.0);
+  float crs = cr * inversesqrt(fc);
+  float an = inversesqrt(st2 + crs * crs);
+  float ct = crs * an;
+  float b = rc * sqrt(st2) * an;        // 撞击参数
+  vec3 et = vt * inversesqrt(st2);
+
+  // Binet 方程 u'' + u = 1.5 u^2（单位 r_s = 1），平面轨道用 (u, phi) 积分
+  float u = 1.0 / rc;
+  float w = -ct / b;
+  float phi = 0.0, c = 1.0, s = 0.0;
+  vec3 P = ro;
+  int steps = int(uQ.y);
+  for (int i = 0; i < 2048; i++) {
+    if (u * uEsc < 1.0) {              // 逃逸：取渐近方向采样背景
+      vec3 V = -w * (c * er0 + s * et) + u * (-s * er0 + c * et);
+      // 弱场近似下的径向放大率，用来给恒星像补最小角宽度
+      float mur = 1.0 / (1.0 + 2.0 * rc / (b * b));
+      col += trans * skyColor(normalize(V), mur);
+      return col;
+    }
+    if (i >= steps || u >= 1.0) return col;   // 步数耗尽或落入视界
+    float r = 1.0 / u;
+    float dphi = uQ.x * clamp(r * 0.16, 1.0, 2.6);
+
+    float k1u = w,              k1w = -u + 1.5 * u * u;
+    float u2 = u + 0.5 * dphi * k1u, w2 = w + 0.5 * dphi * k1w;
+    float k2u = w2,             k2w = -u2 + 1.5 * u2 * u2;
+    float u3 = u + 0.5 * dphi * k2u, w3 = w + 0.5 * dphi * k2w;
+    float k3u = w3,             k3w = -u3 + 1.5 * u3 * u3;
+    float u4 = u + dphi * k3u,  w4 = w + dphi * k3w;
+    float k4u = w4,             k4w = -u4 + 1.5 * u4 * u4;
+    float un = u + dphi * (k1u + 2.0 * k2u + 2.0 * k3u + k4u) / 6.0;
+    float wn = w + dphi * (k1w + 2.0 * k2w + 2.0 * k3w + k4w) / 6.0;
+    phi += dphi; c = cos(phi); s = sin(phi);
+    vec3 erp = c * er0 + s * et;
+    vec3 P1 = erp / un;
+
+    if (uDiskOn > 0.5 && min(r, 1.0 / un) < R_OUT && min(abs(P.y), abs(P1.y)) < 1.4) {
+      vec3 V = -wn * erp + un * (-s * er0 + c * et);
+      diskSegment(P, P1, V, fc, col, trans);
+      if (trans < 0.01) return col;
+    }
+    u = un; w = wn; P = P1;
+  }
+  return col;
+}
+
+void main() {
+  vec2 p = (2.0 * gl_FragCoord.xy - uRes) / uRes.y;
+  vec3 rd = normalize(uCamFwd * uFocal + uCamRight * p.x + uCamUp * p.y);
+  vec3 c = trace(uCamPos, rd);
+  outColor = vec4(min(c, vec3(60000.0)), 1.0);
+}`;
+
+  // 降采样 / 提亮
+  const DOWN_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uSrc;
+uniform vec2 uTexel;
+uniform float uThresh;
+out vec4 outColor;
+void main() {
+  vec2 uv = gl_FragCoord.xy * uTexel;
+  vec3 c = texture(uSrc, uv + vec2(-0.5, -0.5) * uTexel).rgb
+         + texture(uSrc, uv + vec2( 0.5, -0.5) * uTexel).rgb
+         + texture(uSrc, uv + vec2(-0.5,  0.5) * uTexel).rgb
+         + texture(uSrc, uv + vec2( 0.5,  0.5) * uTexel).rgb;
+  c *= 0.25;
+  if (uThresh > 0.0) {
+    float l = max(c.r, max(c.g, c.b));
+    float k = max(l - uThresh, 0.0);
+    k = k / (1.0 + k) * 2.0;
+    c *= (l > 1e-5) ? k / l : 0.0;
+  }
+  outColor = vec4(c, 1.0);
+}`;
+
+  // 可分离高斯模糊
+  const BLUR_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uSrc;
+uniform vec2 uDir;
+out vec4 outColor;
+void main() {
+  vec2 uv = gl_FragCoord.xy / vec2(textureSize(uSrc, 0));
+  vec3 c = texture(uSrc, uv).rgb * 0.2270270270;
+  vec2 o1 = uDir * 1.3846153846, o2 = uDir * 3.2307692308;
+  c += (texture(uSrc, uv + o1).rgb + texture(uSrc, uv - o1).rgb) * 0.3162162162;
+  c += (texture(uSrc, uv + o2).rgb + texture(uSrc, uv - o2).rgb) * 0.0702702703;
+  outColor = vec4(c, 1.0);
+}`;
+
+  // 合成：锐化 + 辉光 + ACES 色调映射 + 暗角 + 临界曲线
+  const COMP_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uScene;
+uniform sampler2D uB0;
+uniform sampler2D uB1;
+uniform sampler2D uB2;
+uniform vec2 uRes;
+uniform vec2 uSceneTexel;
+uniform float uExposure;
+uniform float uBloom;
+uniform float uSharp;
+uniform float uCritR;
+uniform float uCritOn;
+uniform float uTime;
+out vec4 outColor;
+
+vec3 aces(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec3 c = texture(uScene, uv).rgb;
+  if (uSharp > 0.0) {
+    vec3 nb = texture(uScene, uv + vec2(uSceneTexel.x, 0.0)).rgb
+            + texture(uScene, uv - vec2(uSceneTexel.x, 0.0)).rgb
+            + texture(uScene, uv + vec2(0.0, uSceneTexel.y)).rgb
+            + texture(uScene, uv - vec2(0.0, uSceneTexel.y)).rgb;
+    c += (c - nb * 0.25) * uSharp;
+  }
+  vec3 bl = texture(uB0, uv).rgb * 0.5 + texture(uB1, uv).rgb * 0.3 + texture(uB2, uv).rgb * 0.22;
+  c = max(c, vec3(0.0)) * uExposure + bl * (uBloom * uExposure);
+  c = aces(c);
+  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = max(mix(vec3(lum), c, 1.14), 0.0);      // 色调映射会压暗部橙色发棕，补一点饱和度
+  vec2 q = uv - 0.5;
+  c *= 0.72 + 0.28 * smoothstep(2.2, 0.5, dot(q, q) * 4.0);
+  c = pow(c, vec3(0.45454545));
+  c += (hash12(gl_FragCoord.xy + fract(uTime * 0.37) * 511.0) - 0.5) * (1.6 / 255.0);
+  if (uCritOn > 0.5) {
+    vec2 p = (2.0 * gl_FragCoord.xy - uRes) / uRes.y;
+    float d = abs(length(p) - uCritR) * uRes.y * 0.5;
+    float ring = 1.0 - smoothstep(0.6, 1.6, d);
+    c = mix(c, vec3(0.45, 0.95, 1.0), ring * 0.75);
+  }
+  outColor = vec4(c, 1.0);
+}`;
+
+  // ------------------------------------------------------------------ GL setup
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(sh);
+      const lines = src.split('\n').map((l, i) => (i + 1) + ': ' + l).join('\n');
+      throw new Error(log + '\n\n' + lines);
+    }
+    return sh;
+  }
+  function link(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const cache = new Map();
+    return { p, u: (n) => { if (!cache.has(n)) cache.set(n, gl.getUniformLocation(p, n)); return cache.get(n); } };
+  }
+
+  let progs;
+  try {
+    progs = { scene: link(VS, SCENE_FS), down: link(VS, DOWN_FS), blur: link(VS, BLUR_FS), comp: link(VS, COMP_FS) };
+  } catch (e) { fail('着色器编译失败：\n' + e.message); return; }
+  const vao = gl.createVertexArray();
+
+  // ------------------------------------------------------------------ noise texture
+  function mulberry32(a) {
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function makeNoise(size, seed) {
+    const rnd = mulberry32(seed);
+    const data = new Uint8Array(size * size * 4);
+    const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+    for (let c = 0; c < 4; c++) {
+      const f = 4 << c;
+      const gx = new Float32Array(f * f), gy = new Float32Array(f * f);
+      for (let i = 0; i < f * f; i++) { const a = rnd() * Math.PI * 2; gx[i] = Math.cos(a); gy[i] = Math.sin(a); }
+      const vals = new Float32Array(size * size);
+      let mn = Infinity, mx = -Infinity;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const px = x / size * f, py = y / size * f;
+          const x0 = Math.floor(px), y0 = Math.floor(py);
+          const tx = fade(px - x0), ty = fade(py - y0);
+          const xa = x0 % f, ya = y0 % f, xb = (x0 + 1) % f, yb = (y0 + 1) % f;
+          const dx = px - x0, dy = py - y0;
+          const i00 = ya * f + xa, i10 = ya * f + xb, i01 = yb * f + xa, i11 = yb * f + xb;
+          const v = ((gx[i00] * dx + gy[i00] * dy) * (1 - tx) + (gx[i10] * (dx - 1) + gy[i10] * dy) * tx) * (1 - ty)
+                  + ((gx[i01] * dx + gy[i01] * (dy - 1)) * (1 - tx) + (gx[i11] * (dx - 1) + gy[i11] * (dy - 1)) * tx) * ty;
+          vals[y * size + x] = v;
+          if (v < mn) mn = v;
+          if (v > mx) mx = v;
+        }
+      }
+      for (let i = 0; i < vals.length; i++) data[i * 4 + c] = Math.round((vals[i] - mn) / (mx - mn) * 255);
+    }
+    return data;
+  }
+  const noiseTex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, noiseTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, makeNoise(256, 1337));
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+
+  // ------------------------------------------------------------------ render targets
+  const floatExt = gl.getExtension('EXT_color_buffer_float');
+  const FMT = floatExt ? gl.RGBA16F : gl.RGBA8;
+  const BLOOM_THRESH = floatExt ? 1.0 : 0.7;   // RGBA8 回退时高亮被钳在 1.0，阈值要相应降低
+  const targets = [];
+  let scene = null, bloom = [], tmp = [];
+  function makeTarget(w, h) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, FMT, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    const t = { tex, fb, w, h };
+    targets.push(t);
+    return t;
+  }
+  let resText = '';
+  function allocTargets() {
+    for (const t of targets) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
+    targets.length = 0;
+    const W = Math.max(32, Math.round(canvas.width * quality.scale));
+    const H = Math.max(32, Math.round(canvas.height * quality.scale));
+    scene = makeTarget(W, H);
+    bloom = []; tmp = [];
+    let w = W, h = H;
+    for (let i = 0; i < 3; i++) {
+      w = Math.max(1, w >> 1); h = Math.max(1, h >> 1);
+      bloom.push(makeTarget(w, h));
+      tmp.push(makeTarget(w, h));
+    }
+    resText = W + '×' + H;
+  }
+
+  // ------------------------------------------------------------------ state
+  const QUALITY = {
+    low:    { dphi: 0.05,  steps: 300, maxScale: 0.75 },
+    medium: { dphi: 0.035, steps: 420, maxScale: 1.0 },
+    high:   { dphi: 0.024, steps: 560, maxScale: 1.0 },
+    ultra:  { dphi: 0.016, steps: 720, maxScale: 1.0 },
+  };
+  const FOV = 34 * Math.PI / 180;
+  const FOCAL = 1 / Math.tan(FOV / 2);
+  const DIST_MIN = 2.4, DIST_MAX = 95, INC_MIN = 0.03;
+  const PRESETS = {
+    classic: { az: 2.1, inc: 1.42, dist: 34 },
+    top:     { az: 2.1, inc: 0.25, dist: 38 },
+    close:   { az: 2.1, inc: 1.30, dist: 8 },
+    far:     { az: 2.1, inc: 1.20, dist: 75 },
+  };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  const quality = { mode: 'auto', ...QUALITY.medium, scale: 1 };
+  if (QUALITY[params.get('q')]) quality.mode = params.get('q');
+
+  const state = { exposure: 1, bloom: 0.25, tmax: 8000, speed: 1 };
+  const flags = { lens: 1, rel: 1, disk: 1, sky: 1, crit: 0, orbit: !reduced };
+  let paused = false, simTime = 0, idleUntil = 0, hudNext = 0;
+
+  const camT = { ...PRESETS.classic };
+  if (params.has('az')) camT.az = parseFloat(params.get('az')) * Math.PI / 180;
+  if (params.has('inc')) camT.inc = parseFloat(params.get('inc')) * Math.PI / 180;
+  if (params.has('dist')) camT.dist = parseFloat(params.get('dist'));
+  if (params.has('t')) simTime = parseFloat(params.get('t'));
+  if (params.get('orbit') === '0') flags.orbit = false;
+  const cam = { ...camT, dist: camT.dist * 1.7 };
+  const introEnd = performance.now() + 3200;
+
+  // ------------------------------------------------------------------ UI wiring
+  const hint = $('hint');
+  const HINT_HTML = hint.innerHTML;
+  function setPaused(v) {
+    paused = v;
+    hint.classList.toggle('paused', v);
+    hint.innerHTML = v ? '已暂停 · <kbd>空格</kbd> 继续' : HINT_HTML;
+  }
+  setPaused(reduced);
+  if (params.get('ui') === '0') { $('panel').classList.add('hidden'); $('hint').classList.add('hidden'); }
+  $('quality').value = quality.mode;
+
+  function setQuality(mode) {
+    quality.mode = mode;
+    Object.assign(quality, QUALITY[mode] || QUALITY.medium);
+    quality.scale = quality.maxScale;
+    perf.cap = 1; perf.ema = 16.7; perf.next = 0;
+    allocTargets();
+  }
+  $('quality').addEventListener('change', (e) => setQuality(e.target.value));
+
+  function bindRange(id, fmt, set) {
+    const el = $(id), out = el.nextElementSibling;
+    const upd = () => { const v = parseFloat(el.value); set(v); if (out) out.textContent = fmt(v); };
+    el.addEventListener('input', upd);
+    upd();
+  }
+  const fmtX = (v) => v.toFixed(v < 10 ? 1 : 0) + '×';
+  bindRange('exposure', fmtX, (v) => { state.exposure = Math.pow(2, v); });
+  bindRange('bloom', (v) => Math.round(v * 100) + '%', (v) => { state.bloom = v; });
+  bindRange('tmax', (v) => v + ' K', (v) => { state.tmax = v; });
+  bindRange('speed', (v) => v.toFixed(2) + '×', (v) => { state.speed = v; });
+
+  function bindCheck(id, set) {
+    const el = $(id);
+    const upd = () => set(el.checked);
+    el.addEventListener('change', upd);
+    upd();
+  }
+  // URL 参数可预置各开关（如 ?lens=0&crit=1），便于分享特定状态
+  for (const id of ['lens', 'rel', 'disk', 'sky', 'crit', 'orbit']) {
+    if (params.has(id)) $(id).checked = params.get(id) !== '0';
+  }
+  bindCheck('lens', (v) => { flags.lens = v ? 1 : 0; });
+  bindCheck('rel', (v) => { flags.rel = v ? 1 : 0; });
+  bindCheck('disk', (v) => { flags.disk = v ? 1 : 0; });
+  bindCheck('sky', (v) => { flags.sky = v ? 1 : 0; });
+  bindCheck('crit', (v) => { flags.crit = v ? 1 : 0; });
+  bindCheck('orbit', (v) => { flags.orbit = v; });
+
+  for (const btn of document.querySelectorAll('button.preset')) {
+    btn.addEventListener('click', () => Object.assign(camT, PRESETS[btn.dataset.preset]));
+  }
+
+  // ------------------------------------------------------------------ interaction
+  const pointers = new Map();
+  let pinchDist = 0;
+  const pinch = () => {
+    const [a, b] = [...pointers.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) pinchDist = pinch();
+    canvas.classList.add('dragging');
+    idleUntil = Infinity;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    if (pointers.size === 1) {
+      camT.az += (e.clientX - p.x) * 0.0055;
+      camT.inc = clamp(camT.inc - (e.clientY - p.y) * 0.0055, INC_MIN, Math.PI - INC_MIN);
+    }
+    p.x = e.clientX; p.y = e.clientY;
+    if (pointers.size === 2) {
+      const d = pinch();
+      if (pinchDist > 0 && d > 0) camT.dist = clamp(camT.dist * pinchDist / d, DIST_MIN, DIST_MAX);
+      pinchDist = d;
+    }
+  });
+  const endPointer = (e) => {
+    pointers.delete(e.pointerId);
+    pinchDist = 0;
+    if (!pointers.size) { canvas.classList.remove('dragging'); idleUntil = performance.now() + 3000; }
+  };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    camT.dist = clamp(camT.dist * Math.exp(e.deltaY * 0.0012), DIST_MIN, DIST_MAX);
+    idleUntil = Math.max(idleUntil, performance.now() + 3000);
+  }, { passive: false });
+
+  canvas.addEventListener('dblclick', () => Object.assign(camT, PRESETS.classic));
+
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (e.key === 'h' || e.key === 'H') {
+      $('panel').classList.toggle('hidden');
+      $('hint').classList.toggle('hidden');
+      return;
+    }
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'BUTTON') return;
+    if (e.key === ' ') { e.preventDefault(); setPaused(!paused); }
+    else if (e.key === 'r' || e.key === 'R') Object.assign(camT, PRESETS.classic);
+    else if (e.key === 'l' || e.key === 'L') { flags.lens = flags.lens ? 0 : 1; $('lens').checked = !!flags.lens; }
+    else if (e.key === 'd' || e.key === 'D') { flags.rel = flags.rel ? 0 : 1; $('rel').checked = !!flags.rel; }
+  });
+
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('WebGL 上下文已丢失，请刷新页面。'); });
+
+  // ------------------------------------------------------------------ adaptive resolution
+  const perf = { ema: 16.7, refresh: 16.7, next: 0, cap: 1, capUntil: 0, lastDown: 0 };
+  function adapt(now, ms) {
+    if (ms > 100) return;                       // 切后台等异常帧
+    perf.ema += (ms - perf.ema) * 0.1;
+    if (quality.mode !== 'auto') return;
+    if (ms > 2.5 && ms < perf.refresh) perf.refresh = ms;
+    if (now < perf.next) return;
+    perf.next = now + 600;
+    const budget = Math.max(perf.refresh, 10);
+    if (now > perf.capUntil) perf.cap = 1;
+    if (perf.ema > budget * 1.3 && quality.scale > 0.4) {
+      quality.scale = Math.max(0.4, quality.scale * 0.85);
+      allocTargets();
+      perf.ema = budget;
+      if (now - perf.lastDown < 2500) { perf.cap = quality.scale; perf.capUntil = now + 8000; }
+      perf.lastDown = now;
+    } else if (perf.ema < budget * 1.12 && quality.scale < Math.min(1, perf.cap)) {
+      quality.scale = Math.min(1, perf.cap, quality.scale * 1.12);
+      allocTargets();
+      perf.ema = budget;
+    }
+  }
+
+  // ------------------------------------------------------------------ resize
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(innerWidth * dpr));
+    canvas.height = Math.max(1, Math.round(innerHeight * dpr));
+    allocTargets();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  setQuality(quality.mode);
+
+  // ------------------------------------------------------------------ render
+  const hud = { fps: $('fps'), res: $('res'), dist: $('dist'), inc: $('inc') };
+
+  function draw(now) {
+    const si = Math.sin(cam.inc), ci = Math.cos(cam.inc), sa = Math.sin(cam.az), ca = Math.cos(cam.az);
+    const pos = [cam.dist * si * ca, cam.dist * ci, cam.dist * si * sa];
+    const fwd = [-si * ca, -ci, -si * sa];
+    const right = [sa, 0, -ca];
+    const up = [-ca * ci, si, -sa * ci];
+
+    // 1) scene -> HDR
+    const S = progs.scene;
+    gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fb);
+    gl.viewport(0, 0, scene.w, scene.h);
+    gl.useProgram(S.p);
+    gl.uniform2f(S.u('uRes'), scene.w, scene.h);
+    gl.uniform1f(S.u('uTime'), simTime * 2.5);
+    gl.uniform1f(S.u('uEsc'), Math.max(cam.dist * 1.5, 48));
+    gl.uniform1f(S.u('uPx'), 2 / (scene.h * FOCAL));
+    gl.uniform3fv(S.u('uCamPos'), pos);
+    gl.uniform3fv(S.u('uCamFwd'), fwd);
+    gl.uniform3fv(S.u('uCamRight'), right);
+    gl.uniform3fv(S.u('uCamUp'), up);
+    gl.uniform1f(S.u('uFocal'), FOCAL);
+    gl.uniform1f(S.u('uLens'), flags.lens);
+    gl.uniform1f(S.u('uRel'), flags.rel);
+    gl.uniform1f(S.u('uDiskOn'), flags.disk);
+    gl.uniform1f(S.u('uSkyOn'), flags.sky);
+    gl.uniform1f(S.u('uTmax'), state.tmax);
+    gl.uniform2f(S.u('uQ'), quality.dphi, quality.steps);
+    gl.uniform1i(S.u('uNoise'), 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, noiseTex);
+    gl.bindVertexArray(vao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 2) bloom chain
+    const D = progs.down, B = progs.blur;
+    gl.useProgram(D.p);
+    gl.uniform1i(D.u('uSrc'), 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, scene.tex);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, bloom[0].fb);
+    gl.viewport(0, 0, bloom[0].w, bloom[0].h);
+    gl.uniform2f(D.u('uTexel'), 1 / scene.w, 1 / scene.h);
+    gl.uniform1f(D.u('uThresh'), BLOOM_THRESH);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.useProgram(B.p);
+    gl.uniform1i(B.u('uSrc'), 0);
+    for (let i = 0; i < 3; i++) {
+      const b = bloom[i], t = tmp[i];
+      gl.bindTexture(gl.TEXTURE_2D, b.tex);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb);
+      gl.viewport(0, 0, t.w, t.h);
+      gl.uniform2f(B.u('uDir'), 1 / b.w, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.bindTexture(gl.TEXTURE_2D, t.tex);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb);
+      gl.viewport(0, 0, b.w, b.h);
+      gl.uniform2f(B.u('uDir'), 0, 1 / b.h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      if (i < 2) {
+        const n = bloom[i + 1];
+        gl.bindTexture(gl.TEXTURE_2D, b.tex);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, n.fb);
+        gl.viewport(0, 0, n.w, n.h);
+        gl.useProgram(D.p);
+        gl.uniform2f(D.u('uTexel'), 1 / b.w, 1 / b.h);
+        gl.uniform1f(D.u('uThresh'), 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.useProgram(B.p);
+      }
+    }
+
+    // 3) composite -> screen
+    const C = progs.comp;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(C.p);
+    const units = [scene.tex, bloom[0].tex, bloom[1].tex, bloom[2].tex];
+    const names = ['uScene', 'uB0', 'uB1', 'uB2'];
+    for (let i = 0; i < 4; i++) {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, units[i]);
+      gl.uniform1i(C.u(names[i]), i);
+    }
+    gl.uniform2f(C.u('uRes'), canvas.width, canvas.height);
+    gl.uniform2f(C.u('uSceneTexel'), 1 / scene.w, 1 / scene.h);
+    gl.uniform1f(C.u('uExposure'), state.exposure);
+    gl.uniform1f(C.u('uBloom'), state.bloom);
+    gl.uniform1f(C.u('uSharp'), quality.scale < 0.999 ? 0.3 : 0.0);
+    gl.uniform1f(C.u('uCritR'), FOCAL * Math.tan(critAngle(cam.dist)));
+    gl.uniform1f(C.u('uCritOn'), flags.crit);
+    gl.uniform1f(C.u('uTime'), now * 0.001);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+  }
+
+  // 阴影的角半径：临界撞击参数 b = 3√3/2 r_s，换算到有限距离静止观者的局部标架
+  function critAngle(rc) {
+    const fc = 1 - 1 / rc;
+    const q = 2.598076211 / rc;
+    const s2 = q * q / (fc * (1 - q * q) + q * q);
+    return Math.asin(Math.sqrt(Math.min(1, s2)));
+  }
+
+  function updateHud(now) {
+    if (now < hudNext) return;
+    hudNext = now + 250;
+    hud.fps.textContent = Math.round(1000 / perf.ema);
+    hud.res.textContent = resText;
+    hud.res.title = resText + (quality.scale < 0.999 ? '（' + Math.round(quality.scale * 100) + '% 缩放）' : '');
+    hud.dist.textContent = cam.dist.toFixed(1);
+    hud.inc.textContent = Math.round(cam.inc * 180 / Math.PI) + '°';
+  }
+
+  // ------------------------------------------------------------------ main loop
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    adapt(now, dt * 1000);
+    if (flags.orbit && now > idleUntil) camT.az += dt * 0.04;
+    if (!paused) simTime += dt * state.speed;
+    const k = 1 - Math.exp(-dt * (now < introEnd ? 1.6 : 10));
+    cam.az += (camT.az - cam.az) * k;
+    cam.inc += (camT.inc - cam.inc) * k;
+    cam.dist = Math.exp(Math.log(cam.dist) + (Math.log(camT.dist) - Math.log(cam.dist)) * k);
+    draw(now);
+    updateHud(now);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  console.log('[blackhole] renderer:', dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), floatExt ? 'HDR (RGBA16F)' : 'LDR fallback (RGBA8)');
+})();
+</script>
+</body>
+</html>
