@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 640" width="720" height="640">
+  <rect x="0" y="0" width="720" height="640" rx="14" fill="#f7f4ed"/>
+  <text x="360" y="46" text-anchor="middle" font-size="26" font-weight="700" fill="#203047">同一道题，隔两个月再做一次</text>
+  <text x="360" y="72" text-anchor="middle" font-size="15" fill="#65758a">提示词不变 · 两道题不变</text>
+
+  <!-- 第一季 -->
+  <rect x="36" y="96" width="648" height="118" rx="12" fill="#e2eceb"/>
+  <text x="60" y="126" font-size="17" font-weight="700" fill="#0b8c82">第一季 · 2026-09</text>
+  <text x="60" y="152" font-size="14" fill="#203047">模型：GLM-5.3-FLASH</text>
+  <text x="60" y="176" font-size="14" fill="#203047">harness：ChatGPT 桌面版 · Claude Code · ZCode</text>
+  <text x="60" y="200" font-size="13" fill="#65758a">黑洞代码量 450 – 703 行</text>
+
+  <!-- 向下箭头 -->
+  <path d="M360 214 L360 252" fill="none" stroke="#65758a" stroke-width="2.5"/>
+  <path d="M354 244 L360 256 L366 244 Z" fill="#65758a"/>
+
+  <!-- 第二季 -->
+  <rect x="36" y="262" width="648" height="150" rx="12" fill="#f2ddbd"/>
+  <text x="60" y="292" font-size="17" font-weight="700" fill="#d2862e">第二季 · 2026-11</text>
+  <text x="60" y="318" font-size="14" fill="#203047">模型：GLM-5.4</text>
+  <text x="60" y="342" font-size="14" fill="#203047">harness：ChatGPT 桌面版 · Claude Code · ZCode · DeepSeek Harness</text>
+  <text x="60" y="366" font-size="14" fill="#203047">题一：鹈鹕骑车（动画 SVG）</text>
+  <text x="60" y="390" font-size="14" fill="#203047">题二：H5 黑洞（WebGL2 单文件）</text>
+
+  <!-- 对比三块 -->
+  <rect x="36" y="440" width="204" height="110" rx="10" fill="#dce9e5"/>
+  <text x="138" y="472" text-anchor="middle" font-size="15" font-weight="700" fill="#467bd5">画面</text>
+  <text x="138" y="498" text-anchor="middle" font-size="13" fill="#203047">四家全部能跑</text>
+  <text x="138" y="520" text-anchor="middle" font-size="13" fill="#203047">黑洞代码量 576 – 1096 行</text>
+
+  <rect x="258" y="440" width="204" height="110" rx="10" fill="#dce9e5"/>
+  <text x="360" y="472" text-anchor="middle" font-size="15" font-weight="700" fill="#467bd5">耗时</text>
+  <text x="360" y="498" text-anchor="middle" font-size="13" fill="#203047">最快与最慢</text>
+  <text x="360" y="520" text-anchor="middle" font-size="13" fill="#203047">相差约 20 倍</text>
+
+  <rect x="480" y="440" width="204" height="110" rx="10" fill="#dce9e5"/>
+  <text x="582" y="472" text-anchor="middle" font-size="15" font-weight="700" fill="#467bd5">上次的结论</text>
+  <text x="582" y="498" text-anchor="middle" font-size="13" fill="#203047">有的翻转了</text>
+
+  <text x="360" y="600" text-anchor="middle" font-size="13" fill="#65758a">八份产物均为零依赖单文件 · 在线 demo 可试玩</text>
+</svg>
