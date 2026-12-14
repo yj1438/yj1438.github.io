@@ -20,7 +20,7 @@
   <text x="60" y="318" font-size="14" fill="#203047">harness：Codex（固定）</text>
   <text x="60" y="342" font-size="14" fill="#203047">模型：GPT-6.2 Sol 对 GPT-6.3 Astra</text>
   <text x="60" y="366" font-size="14" fill="#203047">题一：鹈鹕骑车 · 题二：H5 黑洞</text>
-  <text x="60" y="390" font-size="14" fill="#203047">题三：3D 骑行短片（目前只有 Astra 的产物）</text>
+  <text x="60" y="390" font-size="14" fill="#203047">题三：3D 骑行短片（同题、同为 max 档）</text>
 
   <!-- 三块 -->
   <rect x="36" y="440" width="204" height="110" rx="10" fill="#dce9e5"/>
@@ -35,8 +35,8 @@
 
   <rect x="480" y="440" width="204" height="110" rx="10" fill="#dce9e5"/>
   <text x="582" y="472" text-anchor="middle" font-size="15" font-weight="700" fill="#467bd5">3D 短片</text>
-  <text x="582" y="498" text-anchor="middle" font-size="13" fill="#203047">Three.js 单文件</text>
-  <text x="582" y="520" text-anchor="middle" font-size="13" fill="#203047">可以在线试玩</text>
+  <text x="582" y="498" text-anchor="middle" font-size="13" fill="#203047">一个写实，一个卡通</text>
+  <text x="582" y="520" text-anchor="middle" font-size="13" fill="#203047">都可以在线试玩</text>
 
-  <text x="360" y="600" text-anchor="middle" font-size="13" fill="#65758a">五份产物均为零依赖单文件 · 在线 demo 可试玩</text>
+  <text x="360" y="600" text-anchor="middle" font-size="13" fill="#65758a">六份产物都是单文件网页 · 在线 demo 可试玩</text>
 </svg>
