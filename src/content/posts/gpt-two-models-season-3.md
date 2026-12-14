@@ -117,11 +117,11 @@ Sol 走的是每个像素老老实实算的路，所以每帧更重，它干脆�
 
 <div class="s3-grid">
   <figure>
-    <img src="../../assets/images/s3-blackhole-top-sol.jpg" alt="GPT-6.2 Sol 的黑洞，从正上方看" loading="lazy" />
+    <img src="/images/s3/blackhole-top-sol.webp" alt="GPT-6.2 Sol 的黑洞，从正上方看" loading="lazy" />
     <figcaption>GPT-6.2 Sol：仰角 88°，距离 12 rₛ</figcaption>
   </figure>
   <figure>
-    <img src="../../assets/images/s3-blackhole-top-astra.jpg" alt="GPT-6.3 Astra 的黑洞，从正上方看" loading="lazy" />
+    <img src="/images/s3/blackhole-top-astra.webp" alt="GPT-6.3 Astra 的黑洞，从正上方看" loading="lazy" />
     <figcaption>GPT-6.3 Astra：仰角 90°，放大 1.75 倍</figcaption>
   </figure>
 </div>
@@ -141,19 +141,19 @@ Astra 的目录里还有一份 588 KB 的单文件，一只戴飞行镜的鹈鹕
 
 <div class="s3-grid">
   <figure>
-    <img src="../../assets/images/s3-pelago-bell.jpg" alt="按车铃后鹈鹕转头看向镜头" loading="lazy" />
+    <img src="/images/s3/pelago-bell.webp" alt="按车铃后鹈鹕转头看向镜头" loading="lazy" />
     <figcaption>按车铃，鹈鹕转过头来</figcaption>
   </figure>
   <figure>
-    <img src="../../assets/images/s3-pelago-sunset.jpg" alt="切换到日落光照" loading="lazy" />
+    <img src="/images/s3/pelago-sunset.webp" alt="切换到日落光照" loading="lazy" />
     <figcaption>日光与日落切换</figcaption>
   </figure>
   <figure>
-    <img src="../../assets/images/s3-pelago-orbit.jpg" alt="拖动后的自由视角" loading="lazy" />
+    <img src="/images/s3/pelago-orbit.webp" alt="拖动后的自由视角" loading="lazy" />
     <figcaption>拖动环视，切到自由视角</figcaption>
   </figure>
   <figure>
-    <img src="../../assets/images/s3-pelago-zoom.jpg" alt="滚轮放大" loading="lazy" />
+    <img src="/images/s3/pelago-zoom.webp" alt="滚轮放大" loading="lazy" />
     <figcaption>滚轮放大</figcaption>
   </figure>
 </div>
