@@ -1,6 +1,6 @@
 ---
 title: 两个 GPT 实测：鹈鹕与黑洞第三季
-pubDatetime: 2026-12-15T01:40:00+08:00
+pubDatetime: 2026-12-14T01:40:00+08:00
 description: GPT-6.2 Sol 与 GPT-6.3 Astra 做同样的三道题：鹈鹕骑车、H5 黑洞，再把鹈鹕骑车做成 3D 版。六份产物可在线试玩；三道题两家都没出错，黑洞的光子环和盘内缘都与史瓦西解对得上。
 featured: true
 tags:
