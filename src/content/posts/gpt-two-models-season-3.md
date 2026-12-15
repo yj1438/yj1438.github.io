@@ -1,7 +1,7 @@
 ---
 title: 两个 GPT 实测：鹈鹕与黑洞第三季
 pubDatetime: 2026-12-15T01:40:00+08:00
-description: GPT-6.2 Sol 与 GPT-6.3 Astra 做同样的三道题：鹈鹕骑车、H5 黑洞和一道 Three.js 的 3D 骑行短片。六份产物可在线试玩；三道题两家都没出错，黑洞的光子环和盘内缘都与史瓦西解对得上。
+description: GPT-6.2 Sol 与 GPT-6.3 Astra 做同样的三道题：鹈鹕骑车、H5 黑洞，再把鹈鹕骑车做成 3D 版。六份产物可在线试玩；三道题两家都没出错，黑洞的光子环和盘内缘都与史瓦西解对得上。
 featured: true
 tags:
   - GPT
@@ -9,7 +9,7 @@ tags:
   - 横评
 ---
 
-这一季比的是模型：GPT-6.2 Sol 对 GPT-6.3 Astra，同样的三道题，看差别在哪。前两道还是鹈鹕骑车和 H5 黑洞，第三道是新加的，一个 Three.js 的 3D 骑行短片。
+这一季比的是模型：GPT-6.2 Sol 对 GPT-6.3 Astra，同样的三道题，看差别在哪。前两道还是鹈鹕骑车和 H5 黑洞，第三道是新加的：把鹈鹕骑车做成 3D 版。
 
 ![两个 GPT 做同样的三道题：每题的耗时与结论](../../assets/images/gpt-s3-overview.svg)
 
@@ -22,7 +22,7 @@ tags:
 
 条件没有完全对齐，先摆出来：
 
-| 推理档位 | 鹈鹕骑车 | H5 黑洞 | 3D 骑行短片 |
+| 推理档位 | 鹈鹕骑车 | H5 黑洞 | 3D 版鹈鹕骑车 |
 | --- | --- | --- | --- |
 | GPT-6.2 Sol | high | high | max |
 | GPT-6.3 Astra | high | medium | max |
@@ -41,14 +41,14 @@ tags:
 
 先看总账（耗时为从提交到交付的完整任务时间）：
 
-| | 鹈鹕骑车 | H5 黑洞 | 3D 骑行短片 | 合计 |
+| | 鹈鹕骑车 | H5 黑洞 | 3D 版鹈鹕骑车 | 合计 |
 | --- | --- | --- | --- | --- |
 | GPT-6.2 Sol | 4m48s | 9m11s | 33m02s | 47m01s |
 | GPT-6.3 Astra | 9m55s | 4m50s | 41m40s | 56m25s |
 
 运行记录里还有每道题的模型往返次数和输出 token。往返一次，模型要么调一回工具，要么给出答复：
 
-| | 往返次数（鹈鹕 / 黑洞 / 3D） | 输出 token（鹈鹕 / 黑洞 / 3D） |
+| | 往返次数（鹈鹕 / 黑洞 / 3D 版） | 输出 token（鹈鹕 / 黑洞 / 3D 版） |
 | --- | --- | --- |
 | GPT-6.2 Sol | 15 / 23 / 60 | 1.2 万 / 2.5 万 / 8.9 万 |
 | GPT-6.3 Astra | 22 / 11 / 84 | 1.4 万 / 0.85 万 / 5.3 万 |
@@ -148,37 +148,37 @@ Sol 的限帧并不是因为算不过来。我按 16.7 毫秒一帧的节奏喂�
 
 两家都在 1% 以内。换句话说，画面好看之外，它们算的确实是广义相对论，不是画一圈光装饰上去的。
 
-## 4. 第三题：3D 骑行短片
+## 4. 第三题：3D 版的鹈鹕骑车
 
-这道题是新加的，前两季没有。两家的提示词一字不差：
+这道题是新加的，前两季没有，就是把第一题做成 3D 版本。两家的提示词一字不差：
 
 > 同上面的“a pelican riding a bicycle”，我这次要实现一个 html5 WEBGL 3D 版本的，和上面只是题目一样，但这次你可以尽情的发挥，要做到极致的细节和效果，要像一个 3A 大作游戏/影视作品一样，要在视觉、美观、动效、场景等方面要作到优秀。
 
 要求给得很松，只有“极致”和“像 3A 大作”。两家的推理档位都是 max，是三道题里条件最齐的一道。
 
-结果有几处不约而同：都用 Three.js，都做成单文件网页，都给鹈鹕系了一条红围巾、骑一辆青绿色自行车，都在海岸公路上骑，远处有一座灯塔。腿都是按踏板位置反算膝盖的两段骨骼，景深都是自己写的后期。分开它们的是画风和取舍。
+结果有几处不约而同：都做成单文件网页，都给鹈鹕系了一条红围巾、骑一辆青绿色自行车，都在海岸公路上骑，远处有一座灯塔。腿都是按踏板位置反算膝盖的两段骨骼，景深都是自己写的后期。分开它们的是画风和取舍。
 
 **GPT-6.2 Sol · 33m02s**，页面叫「海风骑行」：
 
-![海风骑行：GPT-6.2 Sol 的 3D 骑行短片](../../assets/images/s3-coast.jpg)
+![海风骑行：GPT-6.2 Sol 的 3D 版鹈鹕骑车](../../assets/images/s3-coast.jpg)
 
-走的是写实路线。路面和岩层贴的是真实的 PBR 材质，来自 Poly Haven 的 CC0 素材：沥青的颜色图和法线图、海岸岩层的颜色图。1.24 MB 的文件里，一半是内嵌的 Three.js，四成多是这三张贴图，它自己的代码是 2,099 行、100 KB。天空、海面、灯塔、海蚀柱、柏树、六只海鸥、护栏和电线，都是代码生成的几何体。鹈鹕的每片羽毛是一个单独的曲面，头颈是蒙皮网格，每 6 秒眨一次眼；链条是 140 节的实例化网格，沿着链路逐节摆位。
+走的是写实路线。路面和岩层贴的是真实的 PBR 材质，来自 Poly Haven 的 CC0 素材：沥青的颜色图和法线图、海岸岩层的颜色图。1.24 MB 的文件里，一半是内嵌的渲染库，四成多是这三张贴图，它自己的代码是 2,099 行、100 KB。天空、海面、灯塔、海蚀柱、柏树、六只海鸥、护栏和电线，都是代码生成的几何体。鹈鹕的每片羽毛是一个单独的曲面，头颈是蒙皮网格，每 6 秒眨一次眼；链条是 140 节的实例化网格，沿着链路逐节摆位。
 
 <div class="s3-grid">
   <figure>
-    <img src="/images/s3/coast-side.webp" alt="Sol 的 3D 短片：侧拍" loading="lazy" />
+    <img src="/images/s3/coast-side.webp" alt="Sol 的 3D 版鹈鹕骑车：侧拍" loading="lazy" />
     <figcaption>侧拍</figcaption>
   </figure>
   <figure>
-    <img src="/images/s3/coast-close.webp" alt="Sol 的 3D 短片：近景" loading="lazy" />
+    <img src="/images/s3/coast-close.webp" alt="Sol 的 3D 版鹈鹕骑车：近景" loading="lazy" />
     <figcaption>近景</figcaption>
   </figure>
   <figure>
-    <img src="/images/s3/coast-blue.webp" alt="Sol 的 3D 短片：蓝调时刻" loading="lazy" />
+    <img src="/images/s3/coast-blue.webp" alt="Sol 的 3D 版鹈鹕骑车：蓝调时刻" loading="lazy" />
     <figcaption>蓝调时刻</figcaption>
   </figure>
   <figure>
-    <img src="/images/s3/coast-orbit.webp" alt="Sol 的 3D 短片：拖动后从另一侧看" loading="lazy" />
+    <img src="/images/s3/coast-orbit.webp" alt="Sol 的 3D 版鹈鹕骑车：拖动后从另一侧看" loading="lazy" />
     <figcaption>拖动环绕</figcaption>
   </figure>
 </div>
@@ -261,7 +261,7 @@ Astra 的画布像素数是 Sol 的 1.6 倍。按像素折算，Sol 仍然更省
 
 **在线试玩**：
 
-- [GPT-6.2 Sol · 鹈鹕](https://yj1438.github.io/demos/s3/pelican-sol.svg) / [黑洞](https://yj1438.github.io/demos/s3/blackhole-sol.html) / [3D 短片](https://yj1438.github.io/demos/s3/pelican-coast-sol.html)（1.24 MB，需要 WebGL 2）
-- [GPT-6.3 Astra · 鹈鹕](https://yj1438.github.io/demos/s3/pelican-astra.svg) / [黑洞](https://yj1438.github.io/demos/s3/blackhole-astra.html) / [3D 短片](https://yj1438.github.io/demos/s3/pelago-astra.html)（588 KB，需要 WebGL 2）
+- [GPT-6.2 Sol · 鹈鹕](https://yj1438.github.io/demos/s3/pelican-sol.svg) / [黑洞](https://yj1438.github.io/demos/s3/blackhole-sol.html) / [3D 版鹈鹕骑车](https://yj1438.github.io/demos/s3/pelican-coast-sol.html)（1.24 MB，需要 WebGL 2）
+- [GPT-6.3 Astra · 鹈鹕](https://yj1438.github.io/demos/s3/pelican-astra.svg) / [黑洞](https://yj1438.github.io/demos/s3/blackhole-astra.html) / [3D 版鹈鹕骑车](https://yj1438.github.io/demos/s3/pelago-astra.html)（588 KB，需要 WebGL 2）
 
 前两季在这里：[第一季](/posts/glm-53-flash-three-harnesses/)、[第二季](/posts/harness-comparison-season-2/)。

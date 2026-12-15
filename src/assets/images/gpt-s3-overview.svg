@@ -7,12 +7,12 @@
   <rect x="36" y="96" width="312" height="104" rx="12" fill="#dbe7f6"/>
   <text x="60" y="128" font-size="18" font-weight="700" fill="#467bd5">GPT-6.2 Sol</text>
   <text x="60" y="154" font-size="14" fill="#203047">鹈鹕 4m48s · 黑洞 9m11s</text>
-  <text x="60" y="180" font-size="14" font-weight="700" fill="#203047">3D 短片 33m02s · 合计 47m01s</text>
+  <text x="60" y="180" font-size="14" font-weight="700" fill="#203047">3D 版 33m02s · 合计 47m01s</text>
 
   <rect x="372" y="96" width="312" height="104" rx="12" fill="#dbe7f6"/>
   <text x="396" y="128" font-size="18" font-weight="700" fill="#467bd5">GPT-6.3 Astra</text>
   <text x="396" y="154" font-size="14" fill="#203047">鹈鹕 9m55s · 黑洞 4m50s</text>
-  <text x="396" y="180" font-size="14" font-weight="700" fill="#203047">3D 短片 41m40s · 合计 56m25s</text>
+  <text x="396" y="180" font-size="14" font-weight="700" fill="#203047">3D 版 41m40s · 合计 56m25s</text>
 
   <!-- 向下箭头 -->
   <path d="M360 208 L360 236" fill="none" stroke="#65758a" stroke-width="2.5"/>
@@ -32,7 +32,7 @@
   <text x="360" y="370" text-anchor="middle" font-size="13" fill="#203047">光子环都对得上</text>
 
   <rect x="472" y="250" width="212" height="180" rx="10" fill="#dce9e5"/>
-  <text x="578" y="286" text-anchor="middle" font-size="16" font-weight="700" fill="#467bd5">题三 · 3D 骑行短片</text>
+  <text x="578" y="286" text-anchor="middle" font-size="16" font-weight="700" fill="#467bd5">题三 · 3D 版鹈鹕骑车</text>
   <text x="578" y="318" text-anchor="middle" font-size="13" fill="#203047">33m02s 对 41m40s</text>
   <text x="578" y="344" text-anchor="middle" font-size="13" fill="#203047">一个写实，一个卡通</text>
   <text x="578" y="370" text-anchor="middle" font-size="13" fill="#203047">都可以在线试玩</text>
