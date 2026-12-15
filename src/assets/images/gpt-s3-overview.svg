@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" width="720" height="540">
+  <rect x="0" y="0" width="720" height="540" rx="14" fill="#f7f4ed"/>
+  <text x="360" y="46" text-anchor="middle" font-size="26" font-weight="700" fill="#203047">两个 GPT，同样的三道题</text>
+  <text x="360" y="72" text-anchor="middle" font-size="15" fill="#65758a">每道题每个模型只跑一次 · 2026-12</text>
+
+  <!-- 两个模型 -->
+  <rect x="36" y="96" width="312" height="104" rx="12" fill="#dbe7f6"/>
+  <text x="60" y="128" font-size="18" font-weight="700" fill="#467bd5">GPT-6.2 Sol</text>
+  <text x="60" y="154" font-size="14" fill="#203047">鹈鹕 4m48s · 黑洞 9m11s</text>
+  <text x="60" y="180" font-size="14" font-weight="700" fill="#203047">3D 版 33m02s · 合计 47m01s</text>
+
+  <rect x="372" y="96" width="312" height="104" rx="12" fill="#dbe7f6"/>
+  <text x="396" y="128" font-size="18" font-weight="700" fill="#467bd5">GPT-6.3 Astra</text>
+  <text x="396" y="154" font-size="14" fill="#203047">鹈鹕 9m55s · 黑洞 4m50s</text>
+  <text x="396" y="180" font-size="14" font-weight="700" fill="#203047">3D 版 41m40s · 合计 56m25s</text>
+
+  <!-- 向下箭头 -->
+  <path d="M360 208 L360 236" fill="none" stroke="#65758a" stroke-width="2.5"/>
+  <path d="M354 228 L360 240 L366 228 Z" fill="#65758a"/>
+
+  <!-- 三道题 -->
+  <rect x="36" y="250" width="212" height="180" rx="10" fill="#dce9e5"/>
+  <text x="142" y="286" text-anchor="middle" font-size="16" font-weight="700" fill="#467bd5">题一 · 鹈鹕骑车</text>
+  <text x="142" y="318" text-anchor="middle" font-size="13" fill="#203047">4m48s 对 9m55s</text>
+  <text x="142" y="344" text-anchor="middle" font-size="13" fill="#203047">两家都没出错</text>
+  <text x="142" y="370" text-anchor="middle" font-size="13" fill="#203047">差在背景动不动</text>
+
+  <rect x="254" y="250" width="212" height="180" rx="10" fill="#dce9e5"/>
+  <text x="360" y="286" text-anchor="middle" font-size="16" font-weight="700" fill="#467bd5">题二 · H5 黑洞</text>
+  <text x="360" y="318" text-anchor="middle" font-size="13" fill="#203047">9m11s 对 4m50s</text>
+  <text x="360" y="344" text-anchor="middle" font-size="13" fill="#203047">逐像素积分对查表</text>
+  <text x="360" y="370" text-anchor="middle" font-size="13" fill="#203047">光子环都对得上</text>
+
+  <rect x="472" y="250" width="212" height="180" rx="10" fill="#dce9e5"/>
+  <text x="578" y="286" text-anchor="middle" font-size="16" font-weight="700" fill="#467bd5">题三 · 3D 版鹈鹕骑车</text>
+  <text x="578" y="318" text-anchor="middle" font-size="13" fill="#203047">33m02s 对 41m40s</text>
+  <text x="578" y="344" text-anchor="middle" font-size="13" fill="#203047">一个写实，一个卡通</text>
+  <text x="578" y="370" text-anchor="middle" font-size="13" fill="#203047">都可以在线试玩</text>
+
+  <text x="360" y="490" text-anchor="middle" font-size="13" fill="#65758a">六份产物都是单文件网页 · 在线 demo 可试玩</text>
+</svg>
